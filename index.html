@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1d4ed8">
+<meta name="apple-mobile-web-app-title" content="ตัดสต็อก">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<title>ตัดสต็อก</title>
+<style>
+html,body{margin:0;height:100%;background:#1d4ed8;color:#fff;font-family:-apple-system,"Sarabun","Noto Sans Thai",Tahoma,sans-serif}
+.b{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:linear-gradient(165deg,#2563eb,#1e3a8a)}
+.b img{width:104px;height:104px;border-radius:26px;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.b b{font-size:26px;margin-top:6px}
+.s{width:28px;height:28px;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:r .8s linear infinite;margin-top:14px}
+@keyframes r{to{transform:rotate(360deg)}}
+button{font:inherit;border:0;border-radius:12px;padding:13px 22px;background:#fff;color:#1d4ed8;font-weight:800;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="b"><img src="apple-touch-icon.png" alt=""><b>ตัดสต็อก</b><div class="s" id="sp"></div><div id="m"></div></div>
+<script>
+/* เก็บคำขอติดตั้งไว้ให้แอป (ปุ่ม "ติดตั้ง" ในแอปใช้ต่อ) */
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e});
+</script>
+<script>
+/* ตัวโหลดแอปตัดสต็อก: ดึงหน้าแอปล่าสุดจาก Apps Script มาแสดง (แก้โค้ดที่ Apps Script ที่เดียว)
+   เปิดครั้งต่อไปขึ้นทันทีจากสำเนาในเครื่อง แล้วดึงเวอร์ชันใหม่เก็บไว้ใช้ครั้งถัดไป */
+(function(){
+  var SRC="https://script.google.com/macros/s/AKfycbxJYGTR7QCJ_RfSq2TCskDTvzdRyM2-G5ugawiVj1YVtXuTx0aJLgUq0MS05dHXSpiO/exec?raw=1&app=cut";
+  var KEY="cut_html",cached=null;
+  try{cached=localStorage.getItem(KEY)}catch(e){}
+  function ok(h){return typeof h==="string"&&h.length>5000&&h.indexOf("<!DOCTYPE html>")===0}
+  function show(h){document.open();document.write(h);document.close()}
+  function fetchNew(){return fetch(SRC,{cache:"no-store"}).then(function(r){return r.text()}).then(function(h){
+    if(!ok(h))throw new Error("bad");try{localStorage.setItem(KEY,h)}catch(e){}return h})}
+  function fail(){document.getElementById("sp").style.display="none";
+    document.getElementById("m").innerHTML='เปิดแอปไม่ได้ — ตรวจอินเทอร์เน็ต<br><button onclick="location.reload()">ลองใหม่</button>'}
+  if(ok(cached)){
+    var t0=Date.now();
+    fetchNew().then(function(h){if(h!==cached&&Date.now()-t0<3000)show(h)}).catch(function(){});
+    show(cached);
+  }else{
+    fetchNew().then(show,fail);
+  }
+})();
+</script>
+</body>
+</html>
